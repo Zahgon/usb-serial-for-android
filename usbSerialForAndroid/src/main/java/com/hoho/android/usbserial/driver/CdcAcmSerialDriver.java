@@ -3,7 +3,6 @@
  *
  * Project home page: https://github.com/mik3y/usb-serial-for-android
  */
-
 package com.hoho.android.usbserial.driver;
 
 import android.hardware.usb.UsbConstants;
@@ -11,10 +10,8 @@ import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbEndpoint;
 import android.hardware.usb.UsbInterface;
 import android.util.Log;
-
 import com.hoho.android.usbserial.util.HexDump;
 import com.hoho.android.usbserial.util.UsbUtils;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -37,6 +34,7 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
     private final String TAG = CdcAcmSerialDriver.class.getSimpleName();
 
     private final UsbDevice mDevice;
+
     private final List<UsbSerialPort> mPorts;
 
     public CdcAcmSerialDriver(UsbDevice device) {
@@ -51,17 +49,16 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
         }
     }
 
-    @SuppressWarnings({"unused"})
+    @SuppressWarnings({ "unused" })
     public static boolean probe(UsbDevice device) {
-        return countPorts(device) > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int countPorts(UsbDevice device) {
         int controlInterfaceCount = 0;
         int dataInterfaceCount = 0;
         for (int i = 0; i < device.getInterfaceCount(); i++) {
-            if (device.getInterface(i).getInterfaceClass() == UsbConstants.USB_CLASS_COMM &&
-                    device.getInterface(i).getInterfaceSubclass() == USB_SUBCLASS_ACM)
+            if (device.getInterface(i).getInterfaceClass() == UsbConstants.USB_CLASS_COMM && device.getInterface(i).getInterfaceSubclass() == USB_SUBCLASS_ACM)
                 controlInterfaceCount++;
             if (device.getInterface(i).getInterfaceClass() == UsbConstants.USB_CLASS_CDC_DATA)
                 dataInterfaceCount++;
@@ -71,17 +68,18 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
 
     @Override
     public UsbDevice getDevice() {
-        return mDevice;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<UsbSerialPort> getPorts() {
-        return mPorts;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public class CdcAcmSerialPort extends CommonUsbSerialPort {
 
         private UsbInterface mControlInterface;
+
         private UsbInterface mDataInterface;
 
         private UsbEndpoint mControlEndpoint;
@@ -89,14 +87,20 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
         private int mControlIndex;
 
         private boolean mRts = false;
+
         private boolean mDtr = false;
 
         private static final int USB_RECIP_INTERFACE = 0x01;
+
         private static final int USB_RT_ACM = UsbConstants.USB_TYPE_CLASS | USB_RECIP_INTERFACE;
 
-        private static final int SET_LINE_CODING = 0x20;  // USB CDC 1.1 section 6.2
+        // USB CDC 1.1 section 6.2
+        private static final int SET_LINE_CODING = 0x20;
+
         private static final int GET_LINE_CODING = 0x21;
+
         private static final int SET_CONTROL_LINE_STATE = 0x22;
+
         private static final int SEND_BREAK = 0x23;
 
         public CdcAcmSerialPort(UsbDevice device, int portNumber) {
@@ -105,34 +109,22 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
 
         @Override
         public UsbSerialDriver getDriver() {
-            return CdcAcmSerialDriver.this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected void openInt() throws IOException {
-            Log.d(TAG, "interfaces:");
-            for (int i = 0; i < mDevice.getInterfaceCount(); i++) {
-                Log.d(TAG, mDevice.getInterface(i).toString());
-            }
-            if (mPortNumber == -1) {
-                Log.d(TAG,"device might be castrated ACM device, trying single interface logic");
-                openSingleInterface();
-            } else {
-                Log.d(TAG,"trying default interface logic");
-                openInterface();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void openSingleInterface() throws IOException {
             // the following code is inspired by the cdc-acm driver in the linux kernel
-
             mControlIndex = 0;
             mControlInterface = mDevice.getInterface(0);
             mDataInterface = mDevice.getInterface(0);
             if (!mConnection.claimInterface(mControlInterface, true)) {
                 throw new IOException("Could not claim shared control/data interface");
             }
-
             for (int i = 0; i < mControlInterface.getEndpointCount(); ++i) {
                 UsbEndpoint ep = mControlInterface.getEndpoint(i);
                 if ((ep.getDirection() == UsbConstants.USB_DIR_IN) && (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_INT)) {
@@ -149,7 +141,6 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
         }
 
         private void openInterface() throws IOException {
-
             mControlInterface = null;
             mDataInterface = null;
             int j = getInterfaceIdFromDescriptors();
@@ -157,9 +148,8 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
             if (j >= 0) {
                 for (int i = 0; i < mDevice.getInterfaceCount(); i++) {
                     UsbInterface usbInterface = mDevice.getInterface(i);
-                    if (usbInterface.getId() == j || usbInterface.getId() == j+1) {
-                        if (usbInterface.getInterfaceClass() == UsbConstants.USB_CLASS_COMM &&
-                                usbInterface.getInterfaceSubclass() == USB_SUBCLASS_ACM) {
+                    if (usbInterface.getId() == j || usbInterface.getId() == j + 1) {
+                        if (usbInterface.getInterfaceClass() == UsbConstants.USB_CLASS_COMM && usbInterface.getInterfaceSubclass() == USB_SUBCLASS_ACM) {
                             mControlIndex = usbInterface.getId();
                             mControlInterface = usbInterface;
                         }
@@ -175,8 +165,7 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
                 int dataInterfaceCount = 0;
                 for (int i = 0; i < mDevice.getInterfaceCount(); i++) {
                     UsbInterface usbInterface = mDevice.getInterface(i);
-                    if (usbInterface.getInterfaceClass() == UsbConstants.USB_CLASS_COMM &&
-                            usbInterface.getInterfaceSubclass() == USB_SUBCLASS_ACM) {
+                    if (usbInterface.getInterfaceClass() == UsbConstants.USB_CLASS_COMM && usbInterface.getInterfaceSubclass() == USB_SUBCLASS_ACM) {
                         if (controlInterfaceCount == mPortNumber) {
                             mControlIndex = usbInterface.getId();
                             mControlInterface = usbInterface;
@@ -191,12 +180,10 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
                     }
                 }
             }
-
-            if(mControlInterface == null) {
+            if (mControlInterface == null) {
                 throw new IOException("No control interface");
             }
             Log.d(TAG, "Control interface id " + mControlInterface.getId());
-
             if (!mConnection.claimInterface(mControlInterface, true)) {
                 throw new IOException("Could not claim control interface");
             }
@@ -204,8 +191,7 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
             if (mControlEndpoint.getDirection() != UsbConstants.USB_DIR_IN || mControlEndpoint.getType() != UsbConstants.USB_ENDPOINT_XFER_INT) {
                 throw new IOException("Invalid control endpoint");
             }
-
-            if(mDataInterface == null) {
+            if (mDataInterface == null) {
                 throw new IOException("No data interface");
             }
             Log.d(TAG, "data interface id " + mDataInterface.getId());
@@ -224,26 +210,24 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
         private int getInterfaceIdFromDescriptors() {
             ArrayList<byte[]> descriptors = UsbUtils.getDescriptors(mConnection);
             Log.d(TAG, "USB descriptor:");
-            for(byte[] descriptor : descriptors)
-                Log.d(TAG, HexDump.toHexString(descriptor));
-
-            if (descriptors.size() > 0 &&
-                    descriptors.get(0).length == 18 &&
-                    descriptors.get(0)[1] == 1 && // bDescriptorType
-                    descriptors.get(0)[4] == (byte)(UsbConstants.USB_CLASS_MISC) && //bDeviceClass
-                    descriptors.get(0)[5] == 2 && // bDeviceSubClass
-                    descriptors.get(0)[6] == 1) { // bDeviceProtocol
+            for (byte[] descriptor : descriptors) Log.d(TAG, HexDump.toHexString(descriptor));
+            if (descriptors.size() > 0 && descriptors.get(0).length == 18 && // bDescriptorType
+            descriptors.get(0)[1] == 1 && //bDeviceClass
+            descriptors.get(0)[4] == (byte) (UsbConstants.USB_CLASS_MISC) && // bDeviceSubClass
+            descriptors.get(0)[5] == 2 && descriptors.get(0)[6] == 1) {
+                // bDeviceProtocol
                 // is IAD device, see https://www.usb.org/sites/default/files/iadclasscode_r10.pdf
                 int port = -1;
                 for (int d = 1; d < descriptors.size(); d++) {
-                    if (descriptors.get(d).length == 8 &&
-                            descriptors.get(d)[1] == 0x0b && // bDescriptorType == IAD
-                            descriptors.get(d)[4] == UsbConstants.USB_CLASS_COMM && // bFunctionClass == CDC
-                            descriptors.get(d)[5] == USB_SUBCLASS_ACM) { // bFunctionSubClass == ACM
+                    if (descriptors.get(d).length == 8 && // bDescriptorType == IAD
+                    descriptors.get(d)[1] == 0x0b && // bFunctionClass == CDC
+                    descriptors.get(d)[4] == UsbConstants.USB_CLASS_COMM && descriptors.get(d)[5] == USB_SUBCLASS_ACM) {
+                        // bFunctionSubClass == ACM
                         port++;
-                        if (port == mPortNumber &&
-                                descriptors.get(d)[3] == 2) { // bInterfaceCount
-                            return descriptors.get(d)[2]; // bFirstInterface
+                        if (port == mPortNumber && descriptors.get(d)[3] == 2) {
+                            // bInterfaceCount
+                            // bFirstInterface
+                            return descriptors.get(d)[2];
                         }
                     }
                 }
@@ -252,9 +236,8 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
         }
 
         private int sendAcmControlMessage(int request, int value, byte[] buf) throws IOException {
-            int len = mConnection.controlTransfer(
-                    USB_RT_ACM, request, value, mControlIndex, buf, buf != null ? buf.length : 0, 5000);
-            if(len < 0) {
+            int len = mConnection.controlTransfer(USB_RT_ACM, request, value, mControlIndex, buf, buf != null ? buf.length : 0, 5000);
+            if (len < 0) {
                 throw new IOException("controlTransfer failed");
             }
             return len;
@@ -262,68 +245,32 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
 
         @Override
         protected void closeInt() {
-            try {
-                mConnection.releaseInterface(mControlInterface);
-                mConnection.releaseInterface(mDataInterface);
-            } catch(Exception ignored) {}
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setParameters(int baudRate, int dataBits, int stopBits, @Parity int parity) throws IOException {
-            if(baudRate <= 0) {
-                throw new IllegalArgumentException("Invalid baud rate: " + baudRate);
-            }
-            if(dataBits < DATABITS_5 || dataBits > DATABITS_8) {
-                throw new IllegalArgumentException("Invalid data bits: " + dataBits);
-            }
-            byte stopBitsByte;
-            switch (stopBits) {
-                case STOPBITS_1: stopBitsByte = 0; break;
-                case STOPBITS_1_5: stopBitsByte = 1; break;
-                case STOPBITS_2: stopBitsByte = 2; break;
-                default: throw new IllegalArgumentException("Invalid stop bits: " + stopBits);
-            }
-
-            byte parityBitesByte;
-            switch (parity) {
-                case PARITY_NONE: parityBitesByte = 0; break;
-                case PARITY_ODD: parityBitesByte = 1; break;
-                case PARITY_EVEN: parityBitesByte = 2; break;
-                case PARITY_MARK: parityBitesByte = 3; break;
-                case PARITY_SPACE: parityBitesByte = 4; break;
-                default: throw new IllegalArgumentException("Invalid parity: " + parity);
-            }
-            byte[] msg = {
-                    (byte) ( baudRate & 0xff),
-                    (byte) ((baudRate >> 8 ) & 0xff),
-                    (byte) ((baudRate >> 16) & 0xff),
-                    (byte) ((baudRate >> 24) & 0xff),
-                    stopBitsByte,
-                    parityBitesByte,
-                    (byte) dataBits};
-            sendAcmControlMessage(SET_LINE_CODING, 0, msg);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean getDTR() throws IOException {
-            return mDtr;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setDTR(boolean value) throws IOException {
-            mDtr = value;
-            setDtrRts();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean getRTS() throws IOException {
-            return mRts;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setRTS(boolean value) throws IOException {
-            mRts = value;
-            setDtrRts();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void setDtrRts() throws IOException {
@@ -333,27 +280,22 @@ public class CdcAcmSerialDriver implements UsbSerialDriver {
 
         @Override
         public EnumSet<ControlLine> getControlLines() throws IOException {
-            EnumSet<ControlLine> set = EnumSet.noneOf(ControlLine.class);
-            if(mRts) set.add(ControlLine.RTS);
-            if(mDtr) set.add(ControlLine.DTR);
-            return set;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public EnumSet<ControlLine> getSupportedControlLines() throws IOException {
-            return EnumSet.of(ControlLine.RTS, ControlLine.DTR);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setBreak(boolean value) throws IOException {
-            sendAcmControlMessage(SEND_BREAK, value ? 0xffff : 0, null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
-    @SuppressWarnings({"unused"})
+    @SuppressWarnings({ "unused" })
     public static Map<Integer, int[]> getSupportedDevices() {
-        return new LinkedHashMap<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

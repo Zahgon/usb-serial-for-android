@@ -3,14 +3,11 @@
  *
  * Project home page: https://github.com/mik3y/usb-serial-for-android
  */
-
 package com.hoho.android.usbserial.util;
 
 import android.os.Process;
 import android.util.Log;
-
 import com.hoho.android.usbserial.driver.UsbSerialPort;
-
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CountDownLatch;
@@ -24,35 +21,45 @@ import java.util.concurrent.atomic.AtomicReference;
 public class SerialInputOutputManager {
 
     public enum State {
-        STOPPED,
-        STARTING,
-        RUNNING,
-        STOPPING
+
+        STOPPED, STARTING, RUNNING, STOPPING
     }
 
     public static boolean DEBUG = false;
 
     private static final String TAG = SerialInputOutputManager.class.getSimpleName();
+
     private static final int WRITE_BUFFER_SIZE = 4096;
 
     private int mReadTimeout = 0;
-    private int mWriteTimeout = 0;
-    private int mReadQueueBufferCount = 0;
-    //       no mReadQueueBufferSize, using mReadBuffer.size instead
 
+    private int mWriteTimeout = 0;
+
+    private int mReadQueueBufferCount = 0;
+
+    //       no mReadQueueBufferSize, using mReadBuffer.size instead
     private final Object mReadBufferLock = new Object();
+
     private final Object mWriteBufferLock = new Object();
 
-    private ByteBuffer mReadBuffer; // default size = getReadEndpoint().getMaxPacketSize()
+    // default size = getReadEndpoint().getMaxPacketSize()
+    private ByteBuffer mReadBuffer;
+
     private ByteBuffer mWriteBuffer = ByteBuffer.allocate(WRITE_BUFFER_SIZE);
 
     private int mThreadPriority = Process.THREAD_PRIORITY_URGENT_AUDIO;
+
     private final AtomicReference<State> mState = new AtomicReference<>(State.STOPPED);
+
     private CountDownLatch mStartuplatch = new CountDownLatch(2);
-    private Listener mListener; // Synchronized by 'this'
+
+    // Synchronized by 'this'
+    private Listener mListener;
+
     private final UsbSerialPort mSerialPort;
 
     public interface Listener {
+
         /**
          * Called when new incoming data is available.
          */
@@ -75,75 +82,58 @@ public class SerialInputOutputManager {
     }
 
     public synchronized void setListener(Listener listener) {
-        mListener = listener;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized Listener getListener() {
-        return mListener;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * setThreadPriority. By default a higher priority than UI thread is used to prevent data loss
      *
      * @param threadPriority  see {@link Process#setThreadPriority(int)}
-     * */
+     */
     public void setThreadPriority(int threadPriority) {
-        if (!mState.compareAndSet(State.STOPPED, State.STOPPED)) {
-            throw new IllegalStateException("threadPriority only configurable before SerialInputOutputManager is started");
-        }
-        mThreadPriority = threadPriority;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * read/write timeout
      */
     public void setReadTimeout(int timeout) {
-        // when set if already running, read already blocks and the new value will not become effective now
-        if(mReadTimeout == 0 && timeout != 0 && mState.get() != State.STOPPED)
-            throw new IllegalStateException("readTimeout only configurable before SerialInputOutputManager is started");
-        mReadTimeout = timeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getReadTimeout() {
-        return mReadTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setWriteTimeout(int timeout) {
-        mWriteTimeout = timeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getWriteTimeout() {
-        return mWriteTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * read/write buffer size
      */
     public void setReadBufferSize(int bufferSize) {
-        if (getReadBufferSize() == bufferSize)
-            return;
-        synchronized (mReadBufferLock) {
-            mReadBuffer = ByteBuffer.allocate(bufferSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getReadBufferSize() {
-        return mReadBuffer.capacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setWriteBufferSize(int bufferSize) {
-        if(getWriteBufferSize() == bufferSize)
-            return;
-        synchronized (mWriteBufferLock) {
-            ByteBuffer newWriteBuffer = ByteBuffer.allocate(bufferSize);
-            if(mWriteBuffer.position() > 0)
-                newWriteBuffer.put(mWriteBuffer.array(), 0, mWriteBuffer.position());
-            mWriteBuffer = newWriteBuffer;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getWriteBufferSize() {
-        return mWriteBuffer.capacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -154,40 +144,25 @@ public class SerialInputOutputManager {
      *                    disable with value 0
      */
     public void setReadQueue(int bufferCount) {
-        mSerialPort.setReadQueue(bufferCount, getReadBufferSize());
-        mReadQueueBufferCount = bufferCount; // only store if set ok
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public int getReadQueueBufferCount() { return mReadQueueBufferCount; }
+    public int getReadQueueBufferCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * write data asynchronously
      */
     public void writeAsync(byte[] data) {
-        synchronized (mWriteBufferLock) {
-            mWriteBuffer.put(data);
-            mWriteBufferLock.notifyAll(); // Notify waiting threads
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * start SerialInputOutputManager in separate threads
      */
     public void start() {
-        mSerialPort.setReadQueue(mReadQueueBufferCount, getReadBufferSize());
-        if(mState.compareAndSet(State.STOPPED, State.STARTING)) {
-            mStartuplatch = new CountDownLatch(2);
-            new Thread(this::runRead, this.getClass().getSimpleName() + "_read").start();
-            new Thread(this::runWrite, this.getClass().getSimpleName() + "_write").start();
-            try {
-                mStartuplatch.await();
-                mState.set(State.RUNNING);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        } else {
-            throw new IllegalStateException("already started");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -197,16 +172,11 @@ public class SerialInputOutputManager {
      * interrupt blocking read
      */
     public void stop() {
-        if(mState.compareAndSet(State.RUNNING, State.STOPPING)) {
-            synchronized (mWriteBufferLock) {
-                mWriteBufferLock.notifyAll(); // wake up write thread to check the stop condition
-            }
-            Log.i(TAG, "Stop requested");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public State getState() {
-        return mState.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -214,8 +184,7 @@ public class SerialInputOutputManager {
      */
     private boolean isStillRunning() {
         State state = mState.get();
-        return ((state == State.RUNNING) || (state == State.STARTING))
-            && !Thread.currentThread().isInterrupted();
+        return ((state == State.RUNNING) || (state == State.STARTING)) && !Thread.currentThread().isInterrupted();
     }
 
     /**
@@ -248,32 +217,7 @@ public class SerialInputOutputManager {
      * raised.
      */
     void runRead() {
-        Log.i(TAG, "runRead running ...");
-        try {
-            setThreadPriority();
-            mStartuplatch.countDown();
-            do {
-                stepRead();
-            } while (isStillRunning());
-            Log.i(TAG, "runRead: Stopping mState=" + getState());
-        } catch (Throwable e) {
-            if (Thread.currentThread().isInterrupted()) {
-                Log.w(TAG, "runRead: interrupted");
-            } else if(mSerialPort.isOpen()) {
-                Log.w(TAG, "runRead ending due to exception: " + e.getMessage(), e);
-            } else {
-                Log.i(TAG, "runRead: Socket closed");
-            }
-            notifyErrorListener(e);
-        } finally {
-            if (mState.compareAndSet(State.RUNNING, State.STOPPING)) {
-                synchronized (mWriteBufferLock) {
-                    mWriteBufferLock.notifyAll(); // wake up write thread to check the stop condition
-                }
-            } else if (mState.compareAndSet(State.STOPPING, State.STOPPED)) {
-                Log.i(TAG, "runRead: Stopped mState=" + getState());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -281,30 +225,7 @@ public class SerialInputOutputManager {
      * raised.
      */
     void runWrite() {
-        Log.i(TAG, "runWrite running ...");
-        try {
-            setThreadPriority();
-            mStartuplatch.countDown();
-            do {
-                stepWrite();
-            } while (isStillRunning());
-            Log.i(TAG, "runWrite: Stopping mState=" + getState());
-        } catch (Throwable e) {
-            if (Thread.currentThread().isInterrupted()) {
-                Log.w(TAG, "runWrite: interrupted");
-            } else if(mSerialPort.isOpen()) {
-                Log.w(TAG, "runWrite ending due to exception: " + e.getMessage(), e);
-            } else {
-                Log.i(TAG, "runWrite: Socket closed");
-            }
-            notifyErrorListener(e);
-        } finally {
-            if (!mState.compareAndSet(State.RUNNING, State.STOPPING)) {
-                if (mState.compareAndSet(State.STOPPING, State.STOPPED)) {
-                    Log.i(TAG, "runWrite: Stopped mState=" + getState());
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void stepRead() throws IOException {
@@ -337,7 +258,8 @@ public class SerialInputOutputManager {
                 mWriteBuffer.rewind();
                 mWriteBuffer.get(buffer, 0, len);
                 mWriteBuffer.clear();
-                mWriteBufferLock.notifyAll(); // Notify writeAsync that there is space in the buffer
+                // Notify writeAsync that there is space in the buffer
+                mWriteBufferLock.notifyAll();
             } else {
                 mWriteBufferLock.wait();
             }
@@ -349,5 +271,4 @@ public class SerialInputOutputManager {
             mSerialPort.write(buffer, mWriteTimeout);
         }
     }
-
 }

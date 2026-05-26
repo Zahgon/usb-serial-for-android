@@ -41,3 +41,8 @@ local.properties
 *.DS_Store
 proguard/
 jacoco.exec
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

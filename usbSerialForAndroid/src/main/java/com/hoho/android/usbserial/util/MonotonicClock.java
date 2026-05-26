@@ -8,7 +8,6 @@ public final class MonotonicClock {
     }
 
     public static long millis() {
-        return System.nanoTime() / NS_PER_MS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

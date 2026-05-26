@@ -13,10 +13,6 @@ import com.hoho.android.usbserial.driver.UsbSerialProber;
 class CustomProber {
 
     static UsbSerialProber getCustomProber() {
-        ProbeTable customTable = new ProbeTable();
-        customTable.addProduct(0x1234, 0x0001, FtdiSerialDriver.class); // e.g. device with custom VID+PID
-        customTable.addProduct(0x1234, 0x0002, FtdiSerialDriver.class); // e.g. device with custom VID+PID
-        return new UsbSerialProber(customTable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }
